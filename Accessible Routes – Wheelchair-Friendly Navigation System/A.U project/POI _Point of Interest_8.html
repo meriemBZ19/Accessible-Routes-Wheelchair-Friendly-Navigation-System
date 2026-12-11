@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POI Details - Accessible Routes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        .app-container {
+            width: 100%;
+            height: 100vh;
+            max-width: 480px;
+            margin: 0 auto;
+            position: relative;
+            background-color: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        /* Bottom Sheet */
+        .bottom-sheet {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-radius: 20px 20px 0 0;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+            z-index: 20;
+            max-height: 85vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .bottom-sheet.expanded {
+            height: 100vh;
+            border-radius: 0;
+            max-height: 100vh;
+        }
+        
+        /* Draggable Handle */
+        .drag-handle {
+            padding: 15px 0 5px;
+            display: flex;
+            justify-content: center;
+            cursor: grab;
+        }
+        
+        .handle-bar {
+            width: 40px;
+            height: 4px;
+            background: #ddd;
+            border-radius: 2px;
+        }
+        
+        /* Sheet Content */
+        .sheet-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 20px 20px;
+        }
+        
+        /* Header Section */
+        .poi-header {
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            margin-bottom: 15px;
+        }
+        
+        .poi-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .poi-category {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .poi-category i {
+            color: #4CAF50;
+        }
+        
+        .poi-address {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        
+        .poi-distance {
+            font-size: 16px;
+            color: #4285f4;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        /* Status Row */
+        .status-row {
+            display: flex;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+        }
+        
+        .open-status {
+            color: #4CAF50;
+            font-weight: 500;
+        }
+        
+        .closed-status {
+            color: #F44336;
+            font-weight: 500;
+        }
+        
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            color: #FF9800;
+        }
+        
+        /* Photos Carousel */
+        .photos-section {
+            margin: 20px 0;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .photos-carousel {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 5px 0 10px;
+            scrollbar-width: none;
+        }
+        
+        .photos-carousel::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .photo-item {
+            min-width: 200px;
+            height: 140px;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            background: #f0f0f0;
+        }
+        
+        .photo-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #a8d1ff 0%, #c2e9fb 100%);
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .photo-placeholder i {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        /* Accessibility Features */
+        .accessibility-section {
+            margin: 20px 0;
+        }
+        
+        .accessibility-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        
+        .accessibility-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .accessibility-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: white;
+        }
+        
+        .icon-present {
+            background: #4CAF50;
+        }
+        
+        .icon-absent {
+            background: #F44336;
+        }
+        
+        .icon-partial {
+            background: #FF9800;
+        }
+        
+        .accessibility-text {
+            flex: 1;
+        }
+        
+        .accessibility-label {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+        
+        .accessibility-desc {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        /* Reviews Section */
+        .reviews-section {
+            margin: 20px 0;
+        }
+        
+        .review-summary {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .rating-large {
+            font-size: 36px;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .rating-stars {
+            display: flex;
+            gap: 2px;
+            margin-bottom: 5px;
+        }
+        
+        .star {
+            color: #FFD700;
+        }
+        
+        .star-empty {
+            color: #e0e0e0;
+        }
+        
+        .review-count {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .review-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .reviewer {
+            font-weight: 500;
+        }
+        
+        .review-date {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .review-text {
+            font-size: 14px;
+            line-height: 1.4;
+            color: #444;
+        }
+        
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            padding: 15px 0;
+            position: sticky;
+            bottom: 0;
+            background: white;
+            border-top: 1px solid #f0f0f0;
+            margin-top: 10px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+            min-height: 54px;
+        }
+        
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #45a049;
+        }
+        
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #333;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+        
+        .btn-report {
+            background: #fff;
+            color: #F44336;
+            border: 1px solid #F44336;
+        }
+        
+        .btn-report:hover {
+            background: #ffebee;
+        }
+        
+        /* Expand/Collapse Button */
+        .expand-button {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            z-index: 5;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+        
+        /* Backdrop */
+        .backdrop {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Backdrop -->
+        <div class="backdrop" onclick="closeBottomSheet()"></div>
+        
+        <!-- Bottom Sheet -->
+        <div class="bottom-sheet" id="bottomSheet">
+            <div class="drag-handle" onclick="toggleExpand()">
+                <div class="handle-bar"></div>
+            </div>
+            
+            <div class="expand-button" onclick="toggleExpand()">
+                <i class="fas fa-expand" id="expandIcon"></i>
+            </div>
+            
+            <div class="sheet-content">
+                <!-- Header Section -->
+                <div class="poi-header">
+                    <div class="poi-title">
+                        KLCC Park Restroom
+                        <div class="accessibility-badge" style="background: #E8F5E9; color: #2E7D32; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600;">
+                            Fully Accessible
+                        </div>
+                    </div>
+                    <div class="poi-category">
+                        <i class="fas fa-restroom"></i>
+                        Accessible Public Restroom
+                    </div>
+                    <div class="poi-address">
+                        <i class="fas fa-map-marker-alt" style="color: #F44336;"></i>
+                        Kuala Lumpur City Centre, 50088 Kuala Lumpur
+                    </div>
+                    <div class="poi-distance">
+                        <i class="fas fa-location-arrow"></i>
+                        0.3 km from your location
+                    </div>
+                </div>
+                
+                <!-- Status Row -->
+                <div class="status-row">
+                    <div class="status-item open-status">
+                        <i class="fas fa-clock"></i>
+                        Open until 10:00 PM
+                    </div>
+                    <div class="status-item rating">
+                        <i class="fas fa-star"></i>
+                        4.7 (128)
+                    </div>
+                </div>
+                
+                <!-- Photos Carousel -->
+                <div class="photos-section">
+                    <div class="section-title">
+                        <i class="fas fa-camera"></i>
+                        Photos
+                    </div>
+                    <div class="photos-carousel">
+                        <div class="photo-item">
+                            <div class="photo-placeholder">
+                                <i class="fas fa-restroom"></i>
+                                <span>Entrance with ramp</span>
+                            </div>
+                        </div>
+                        <div class="photo-item">
+                            <div class="photo-placeholder">
+                                <i class="fas fa-door-open"></i>
+                                <span>Wide doorway</span>
+                            </div>
+                        </div>
+                        <div class="photo-item">
+                            <div class="photo-placeholder">
+                                <i class="fas fa-toilet"></i>
+                                <span>Accessible stall</span>
+                            </div>
+                        </div>
+                        <div class="photo-item">
+                            <div class="photo-placeholder">
+                                <i class="fas fa-bars"></i>
+                                <span>Grab bars</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Accessibility Features -->
+                <div class="accessibility-section">
+                    <div class="section-title">
+                        <i class="fas fa-wheelchair"></i>
+                        Accessibility Features
+                    </div>
+                    <div class="accessibility-grid">
+                        <div class="accessibility-item">
+                            <div class="accessibility-icon icon-present">
+                                <i class="fas fa-ramp-loading"></i>
+                            </div>
+                            <div class="accessibility-text">
+                                <div class="accessibility-label">Ramp Access</div>
+                                <div class="accessibility-desc">Gentle slope: 1:12 ratio</div>
+                            </div>
+                        </div>
+                        <div class="accessibility-item">
+                            <div class="accessibility-icon icon-present">
+                                <i class="fas fa-door-open"></i>
+                            </div>
+                            <div class="accessibility-text">
+                                <div class="accessibility-label">Wide Doorway</div>
+                                <div class="accessibility-desc">36 inches clearance</div>
+                            </div>
+                        </div>
+                        <div class="accessibility-item">
+                            <div class="accessibility-icon icon-present">
+                                <i class="fas fa-restroom"></i>
+                            </div>
+                            <div class="accessibility-text">
+                                <div class="accessibility-label">Accessible Toilet</div>
+                                <div class="accessibility-desc">Grab bars, clear space</div>
+                            </div>
+                        </div>
+                        <div class="accessibility-item">
+                            <div class="accessibility-icon icon-present">
+                                <i class="fas fa-bars"></i>
+                            </div>
+                            <div class="accessibility-text">
+                                <div class="accessibility-label">Support Bars</div>
+                                <div class="accessibility-desc">Sturdy, well-positioned</div>
+                            </div>
+                        </div>
+                        <div class="accessibility-item">
+                            <div class="accessibility-icon icon-present">
+                                <i class="fas fa-faucet"></i>
+                            </div>
+                            <div class="accessibility-text">
+                                <div class="accessibility-label">Accessible Sink</div>
+                                <div class="accessibility-desc">Knee clearance, lever handles</div>
+                            </div>
+                        </div>
+                        <div class="accessibility-item">
+                            <div class="accessibility-icon icon-present">
+                                <i class="fas fa-parking"></i>
+                            </div>
+                            <div class="accessibility-text">
+                                <div class="accessibility-label">Nearby Parking</div>
+                                <div class="accessibility-desc">4 accessible spots</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Reviews Section -->
+                <div class="reviews-section">
+                    <div class="section-title">
+                        <i class="fas fa-star"></i>
+                        User Reviews
+                    </div>
+                    
+                    <div class="review-summary">
+                        <div class="rating-large">4.7</div>
+                        <div>
+                            <div class="rating-stars">
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star-half-alt star"></i>
+                            </div>
+                            <div class="review-count">Based on 128 reviews</div>
+                        </div>
+                    </div>
+                    
+                    <div class="review-item">
+                        <div class="review-header">
+                            <div class="reviewer">Sarah Chen</div>
+                            <div class="review-date">2 weeks ago</div>
+                        </div>
+                        <div class="rating-stars">
+                            <i class="fas fa-star star"></i>
+                            <i class="fas fa-star star"></i>
+                            <i class="fas fa-star star"></i>
+                            <i class="fas fa-star star"></i>
+                            <i class="fas fa-star star"></i>
+                        </div>
+                        <div class="review-text">
+                            Very clean and well-maintained accessible restroom. The ramp is gentle and the doorway is wide enough for my power wheelchair. Plenty of space to maneuver inside.
+                        </div>
+                    </div>
+                    
+                    <div class="review-item">
+                        <div class="review-header">
+                            <div class="reviewer">Michael Rodriguez</div>
+                            <div class="review-date">1 month ago</div>
+                        </div>
+                        <div class="rating-stars">
+                            <i class="fas fa-star star"></i>
+                            <i class="fas fa-star star"></i>
+                            <i class="fas fa-star star"></i>
+                            <i class="fas fa-star star"></i>
+                            <i class="fas fa-star star"></i>
+                        </div>
+                        <div class="review-text">
+                            One of the best accessible facilities in KLCC area. Grab bars are sturdy and well-positioned. Emergency cord is visible and functional.
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button class="btn btn-report" onclick="reportIssue()">
+                        <i class="fas fa-flag"></i>
+                        Report Issue
+                    </button>
+                    <button class="btn btn-secondary" onclick="savePOI()">
+                        <i class="fas fa-bookmark"></i>
+                        Save
+                    </button>
+                    <button class="btn btn-primary" onclick="navigateToPOI()">
+                        <i class="fas fa-directions"></i>
+                        Navigate
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Bottom sheet state
+        let isExpanded = false;
+        
+        // Function to toggle expand/collapse
+        function toggleExpand() {
+            const bottomSheet = document.getElementById('bottomSheet');
+            const expandIcon = document.getElementById('expandIcon');
+            
+            isExpanded = !isExpanded;
+            
+            if (isExpanded) {
+                bottomSheet.classList.add('expanded');
+                expandIcon.className = 'fas fa-compress';
+            } else {
+                bottomSheet.classList.remove('expanded');
+                expandIcon.className = 'fas fa-expand';
+            }
+        }
+        
+        // Function to close bottom sheet
+        function closeBottomSheet() {
+            alert('Closing POI details');
+            // In a real app: navigate back to previous screen
+        }
+        
+        // Function to navigate to this POI
+        function navigateToPOI() {
+            alert('Opening route details to KLCC Park Restroom');
+            // In a real app: navigate to Route Details screen
+        }
+        
+        // Function to save POI
+        function savePOI() {
+            alert('KLCC Park Restroom saved to your favorites');
+            // In a real app: save to local storage or send to backend
+        }
+        
+        // Function to report issue
+        function reportIssue() {
+            alert('Opening report issue screen for KLCC Park Restroom');
+            // In a real app: navigate to Report Issue screen
+        }
+        
+        // Make bottom sheet draggable
+        let startY = 0;
+        let currentY = 0;
+        const bottomSheet = document.getElementById('bottomSheet');
+        const dragHandle = document.querySelector('.drag-handle');
+        
+        dragHandle.addEventListener('touchstart', (e) => {
+            startY = e.touches[0].clientY;
+        });
+        
+        dragHandle.addEventListener('touchmove', (e) => {
+            if (!isExpanded) {
+                currentY = e.touches[0].clientY;
+                const diff = startY - currentY;
+                
+                if (diff > 0) {
+                    // Dragging up - expand
+                    bottomSheet.style.height = `${Math.min(window.innerHeight, 300 + diff)}px`;
+                }
+            }
+        });
+        
+        dragHandle.addEventListener('touchend', () => {
+            if (!isExpanded) {
+                if (currentY - startY < -100) {
+                    // Expand if dragged up significantly
+                    toggleExpand();
+                } else {
+                    // Return to original position
+                    bottomSheet.style.height = '';
+                }
+            }
+        });
+        
+        // Add keyboard accessibility
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                if (isExpanded) {
+                    toggleExpand();
+                } else {
+                    closeBottomSheet();
+                }
+            }
+        });
+        
+        // Add ARIA attributes for accessibility
+        document.querySelectorAll('.btn, .expand-button').forEach(button => {
+            button.setAttribute('role', 'button');
+            button.setAttribute('tabindex', '0');
+            
+            button.addEventListener('keydown', function(event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    this.click();
+                }
+            });
+        });
+        
+        // Add image descriptions for accessibility
+        document.querySelectorAll('.photo-placeholder').forEach((photo, index) => {
+            const descriptions = [
+                'Entrance with ramp access',
+                'Wide doorway suitable for wheelchairs',
+                'Spacious accessible toilet stall',
+                'Support grab bars in toilet area'
+            ];
+            photo.setAttribute('aria-label', descriptions[index]);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results - Accessible Routes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        .app-container {
+            width: 100%;
+            height: 100vh;
+            max-width: 480px;
+            margin: 0 auto;
+            position: relative;
+            background-color: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Header with Search Bar */
+        .search-header {
+            background: white;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+        
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+        }
+        
+        .back-button {
+            font-size: 20px;
+            color: #666;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+        
+        .search-bar input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 16px;
+            background: transparent;
+        }
+        
+        .search-bar input::placeholder {
+            color: #999;
+        }
+        
+        .voice-icon {
+            font-size: 18px;
+            color: #666;
+            cursor: pointer;
+        }
+        
+        /* Current Location Option */
+        .current-location-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            background: #f0f7ff;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .current-location-option:hover {
+            background: #e1f0ff;
+        }
+        
+        .current-location-option i {
+            color: #4285f4;
+            font-size: 18px;
+        }
+        
+        .current-location-text {
+            font-size: 16px;
+            font-weight: 500;
+        }
+        
+        /* Sort/Filter Options */
+        .sort-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+        
+        .sort-option {
+            padding: 8px 16px;
+            background: #f8f9fa;
+            border-radius: 20px;
+            font-size: 14px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .sort-option.active {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        /* Results List */
+        .results-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 15px 15px;
+        }
+        
+        .results-count {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .result-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .result-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .result-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: white;
+        }
+        
+        .icon-park {
+            background: #4CAF50;
+        }
+        
+        .icon-mall {
+            background: #2196F3;
+        }
+        
+        .icon-restaurant {
+            background: #FF9800;
+        }
+        
+        .icon-hospital {
+            background: #F44336;
+        }
+        
+        .result-content {
+            flex: 1;
+        }
+        
+        .result-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .result-details {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .result-distance {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .accessibility-badge {
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-green {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+        
+        .badge-yellow {
+            background: #FFF8E1;
+            color: #F57F17;
+        }
+        
+        .badge-red {
+            background: #FFEBEE;
+            color: #C62828;
+        }
+        
+        .result-thumbnail {
+            width: 70px;
+            height: 70px;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .mini-map {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #a8d1ff 0%, #c2e9fb 100%);
+            position: relative;
+        }
+        
+        .map-route {
+            position: absolute;
+            height: 4px;
+            background: #4CAF50;
+            border-radius: 2px;
+        }
+        
+        /* Bottom Navigation */
+        .bottom-nav {
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+        
+        .nav-item.active {
+            color: #4CAF50;
+        }
+        
+        .nav-item i {
+            font-size: 20px;
+        }
+        
+        .nav-item span {
+            font-size: 12px;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+        
+        /* Loading Animation */
+        .loading-skeleton {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .skeleton-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: #e0e0e0;
+        }
+        
+        .skeleton-text {
+            height: 16px;
+            border-radius: 4px;
+            background: #e0e0e0;
+            margin-bottom: 8px;
+        }
+        
+        .skeleton-thumbnail {
+            width: 70px;
+            height: 70px;
+            border-radius: 8px;
+            background: #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header with Search Bar -->
+        <div class="search-header">
+            <div class="search-bar">
+                <div class="back-button" onclick="goBack()">
+                    <i class="fas fa-arrow-left"></i>
+                </div>
+                <input type="text" placeholder="Search destination or address" value="KLCC">
+                <div class="voice-icon">
+                    <i class="fas fa-microphone"></i>
+                </div>
+            </div>
+            
+            <!-- Current Location Option -->
+            <div class="current-location-option" onclick="useCurrentLocation()">
+                <i class="fas fa-location-arrow"></i>
+                <div class="current-location-text">Use current location</div>
+            </div>
+            
+            <!-- Sort/Filter Options -->
+            <div class="sort-options">
+                <div class="sort-option active" onclick="setSortOption(this, 'relevance')">Most Relevant</div>
+                <div class="sort-option" onclick="setSortOption(this, 'distance')">Closest</div>
+                <div class="sort-option" onclick="setSortOption(this, 'accessibility')">Most Accessible</div>
+                <div class="sort-option" onclick="setSortOption(this, 'rating')">Highest Rated</div>
+            </div>
+        </div>
+        
+        <!-- Results List -->
+        <div class="results-container">
+            <div class="results-count">12 results found for "KLCC"</div>
+            
+            <!-- Result Items -->
+            <div class="result-item" onclick="openRouteDetails('KLCC Park')">
+                <div class="result-icon icon-park">
+                    <i class="fas fa-tree"></i>
+                </div>
+                <div class="result-content">
+                    <div class="result-name">KLCC Park</div>
+                    <div class="result-details">
+                        <div class="result-distance">
+                            <i class="fas fa-location-arrow"></i>
+                            0.8 km
+                        </div>
+                        <div class="accessibility-badge badge-green">Fully Accessible</div>
+                    </div>
+                </div>
+                <div class="result-thumbnail">
+                    <div class="mini-map">
+                        <div class="map-route" style="top: 50%; left: 10%; width: 80%; transform: rotate(5deg);"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="result-item" onclick="openRouteDetails('Suria KLCC')">
+                <div class="result-icon icon-mall">
+                    <i class="fas fa-shopping-bag"></i>
+                </div>
+                <div class="result-content">
+                    <div class="result-name">Suria KLCC</div>
+                    <div class="result-details">
+                        <div class="result-distance">
+                            <i class="fas fa-location-arrow"></i>
+                            1.2 km
+                        </div>
+                        <div class="accessibility-badge badge-green">Fully Accessible</div>
+                    </div>
+                </div>
+                <div class="result-thumbnail">
+                    <div class="mini-map">
+                        <div class="map-route" style="top: 40%; left: 15%; width: 70%; transform: rotate(-3deg);"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="result-item" onclick="openRouteDetails('Aquaria KLCC')">
+                <div class="result-icon icon-restaurant">
+                    <i class="fas fa-fish"></i>
+                </div>
+                <div class="result-content">
+                    <div class="result-name">Aquaria KLCC</div>
+                    <div class="result-details">
+                        <div class="result-distance">
+                            <i class="fas fa-location-arrow"></i>
+                            1.5 km
+                        </div>
+                        <div class="accessibility-badge badge-yellow">Moderate Access</div>
+                    </div>
+                </div>
+                <div class="result-thumbnail">
+                    <div class="mini-map">
+                        <div class="map-route" style="top: 60%; left: 20%; width: 60%; transform: rotate(8deg);"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="result-item" onclick="openRouteDetails('KLCC Convention Centre')">
+                <div class="result-icon icon-mall">
+                    <i class="fas fa-building"></i>
+                </div>
+                <div class="result-content">
+                    <div class="result-name">KLCC Convention Centre</div>
+                    <div class="result-details">
+                        <div class="result-distance">
+                            <i class="fas fa-location-arrow"></i>
+                            0.9 km
+                        </div>
+                        <div class="accessibility-badge badge-green">Fully Accessible</div>
+                    </div>
+                </div>
+                <div class="result-thumbnail">
+                    <div class="mini-map">
+                        <div class="map-route" style="top: 45%; left: 10%; width: 75%; transform: rotate(-2deg);"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="result-item" onclick="openRouteDetails('Mandarin Oriental Kuala Lumpur')">
+                <div class="result-icon icon-restaurant">
+                    <i class="fas fa-utensils"></i>
+                </div>
+                <div class="result-content">
+                    <div class="result-name">Mandarin Oriental Kuala Lumpur</div>
+                    <div class="result-details">
+                        <div class="result-distance">
+                            <i class="fas fa-location-arrow"></i>
+                            1.1 km
+                        </div>
+                        <div class="accessibility-badge badge-yellow">Moderate Access</div>
+                    </div>
+                </div>
+                <div class="result-thumbnail">
+                    <div class="mini-map">
+                        <div class="map-route" style="top: 55%; left: 15%; width: 65%; transform: rotate(4deg);"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="result-item" onclick="openRouteDetails('KLCC LRT Station')">
+                <div class="result-icon icon-mall">
+                    <i class="fas fa-train"></i>
+                </div>
+                <div class="result-content">
+                    <div class="result-name">KLCC LRT Station</div>
+                    <div class="result-details">
+                        <div class="result-distance">
+                            <i class="fas fa-location-arrow"></i>
+                            0.5 km
+                        </div>
+                        <div class="accessibility-badge badge-red">Limited Access</div>
+                    </div>
+                </div>
+                <div class="result-thumbnail">
+                    <div class="mini-map">
+                        <div class="map-route" style="top: 50%; left: 5%; width: 85%; transform: rotate(-5deg);"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Loading Skeleton (hidden by default) -->
+            <div id="loadingSkeleton" style="display: none;">
+                <div class="result-item loading-skeleton">
+                    <div class="skeleton-icon"></div>
+                    <div class="result-content">
+                        <div class="skeleton-text" style="width: 70%;"></div>
+                        <div class="skeleton-text" style="width: 50%;"></div>
+                    </div>
+                    <div class="skeleton-thumbnail"></div>
+                </div>
+                <div class="result-item loading-skeleton">
+                    <div class="skeleton-icon"></div>
+                    <div class="result-content">
+                        <div class="skeleton-text" style="width: 80%;"></div>
+                        <div class="skeleton-text" style="width: 60%;"></div>
+                    </div>
+                    <div class="skeleton-thumbnail"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item">
+                <i class="fas fa-map"></i>
+                <span>Home</span>
+            </div>
+            <div class="nav-item active">
+                <i class="fas fa-search"></i>
+                <span>Search</span>
+            </div>
+            <div class="nav-item">
+                <i class="fas fa-route"></i>
+                <span>Routes</span>
+            </div>
+            <div class="nav-item">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Function to go back to previous screen
+        function goBack() {
+            alert('Navigating back to previous screen');
+            // In a real app: window.history.back() or navigation function
+        }
+        
+        // Function to use current location
+        function useCurrentLocation() {
+            alert('Using your current location for search');
+            // In a real app: get geolocation and update search
+        }
+        
+        // Function to set sort option
+        function setSortOption(element, sortType) {
+            // Remove active class from all sort options
+            document.querySelectorAll('.sort-option').forEach(option => {
+                option.classList.remove('active');
+            });
+            
+            // Add active class to clicked option
+            element.classList.add('active');
+            
+            // Show loading skeleton
+            const loadingSkeleton = document.getElementById('loadingSkeleton');
+            loadingSkeleton.style.display = 'block';
+            
+            // Simulate loading delay
+            setTimeout(() => {
+                loadingSkeleton.style.display = 'none';
+                alert(`Results sorted by: ${getSortLabel(sortType)}`);
+            }, 800);
+        }
+        
+        // Helper function to get sort label
+        function getSortLabel(sortType) {
+            switch(sortType) {
+                case 'relevance': return 'Most Relevant';
+                case 'distance': return 'Closest';
+                case 'accessibility': return 'Most Accessible';
+                case 'rating': return 'Highest Rated';
+                default: return 'Relevance';
+            }
+        }
+        
+        // Function to open route details
+        function openRouteDetails(destination) {
+            alert(`Opening route details for: ${destination}`);
+            // In a real app: navigate to Route Details screen
+        }
+        
+        // Simulate initial loading
+        window.addEventListener('load', function() {
+            const loadingSkeleton = document.getElementById('loadingSkeleton');
+            loadingSkeleton.style.display = 'block';
+            
+            setTimeout(() => {
+                loadingSkeleton.style.display = 'none';
+            }, 1000);
+        });
+        
+        // Add keyboard accessibility
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                goBack();
+            }
+        });
+        
+        // Add ARIA attributes for accessibility
+        document.querySelectorAll('.result-item').forEach(item => {
+            item.setAttribute('role', 'button');
+            item.setAttribute('tabindex', '0');
+            
+            item.addEventListener('keydown', function(event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    const destination = this.querySelector('.result-name').textContent;
+                    openRouteDetails(destination);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

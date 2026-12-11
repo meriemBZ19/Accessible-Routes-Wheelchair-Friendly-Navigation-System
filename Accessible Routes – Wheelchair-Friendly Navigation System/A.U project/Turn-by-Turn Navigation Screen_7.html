@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Navigation - Accessible Routes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        body {
+            background-color: #000;
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        .app-container {
+            width: 100%;
+            height: 100vh;
+            max-width: 480px;
+            margin: 0 auto;
+            position: relative;
+            background-color: #121212;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Map Container */
+        .map-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .map {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a3a5f 0%, #2c5282 100%);
+            position: relative;
+        }
+        
+        .route-line {
+            position: absolute;
+            height: 8px;
+            background: #4CAF50;
+            border-radius: 4px;
+            top: 50%;
+            left: 10%;
+            width: 80%;
+            transform: rotate(5deg);
+        }
+        
+        .current-location {
+            position: absolute;
+            top: 50%;
+            left: 15%;
+            transform: translate(-50%, -50%);
+            width: 24px;
+            height: 24px;
+            background: #4285f4;
+            border: 3px solid white;
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            z-index: 2;
+        }
+        
+        .destination-marker {
+            position: absolute;
+            top: 45%;
+            right: 15%;
+            transform: translate(50%, -50%);
+            width: 20px;
+            height: 20px;
+            background: #34A853;
+            border: 3px solid white;
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            z-index: 2;
+        }
+        
+        /* Top Cancel Button */
+        .cancel-button {
+            position: absolute;
+            top: 20px;
+            left: 15px;
+            width: 48px;
+            height: 48px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 10;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        /* Instruction Banner */
+        .instruction-banner {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.85);
+            border-radius: 16px;
+            padding: 20px;
+            width: 90%;
+            max-width: 400px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            z-index: 10;
+        }
+        
+        .instruction-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .instruction-icon {
+            width: 60px;
+            height: 60px;
+            background: #4CAF50;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+        
+        .instruction-text {
+            flex: 1;
+        }
+        
+        .instruction-distance {
+            font-size: 14px;
+            color: #aaa;
+            margin-bottom: 5px;
+        }
+        
+        .instruction-action {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .instruction-street {
+            font-size: 16px;
+            color: #ccc;
+        }
+        
+        /* Progress Bar */
+        .progress-container {
+            position: absolute;
+            bottom: 140px;
+            left: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 12px;
+            padding: 15px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.1);
+            z-index: 10;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #ccc;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #4CAF50;
+            width: 65%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        /* Voice Controls */
+        .voice-controls {
+            position: absolute;
+            bottom: 200px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 10;
+        }
+        
+        .voice-button {
+            width: 56px;
+            height: 56px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.2s;
+        }
+        
+        .voice-button:hover {
+            background: rgba(0, 0, 0, 0.9);
+            transform: scale(1.05);
+        }
+        
+        /* SOS Button */
+        .sos-button {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 80px;
+            background: #f44336;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(244, 67, 54, 0.4);
+            z-index: 20;
+            border: 4px solid rgba(255,255,255,0.2);
+            animation: pulse 2s infinite;
+            transition: all 0.3s;
+        }
+        
+        .sos-button:hover {
+            transform: translateX(-50%) scale(1.05);
+            box-shadow: 0 6px 25px rgba(244, 67, 54, 0.6);
+        }
+        
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 4px 20px rgba(244, 67, 54, 0.4);
+            }
+            50% {
+                box-shadow: 0 4px 30px rgba(244, 67, 54, 0.8);
+            }
+            100% {
+                box-shadow: 0 4px 20px rgba(244, 67, 54, 0.4);
+            }
+        }
+        
+        /* Obstacle Alert */
+        .obstacle-alert {
+            position: absolute;
+            bottom: 120px;
+            left: 20px;
+            right: 20px;
+            background: rgba(255, 152, 0, 0.9);
+            border-radius: 12px;
+            padding: 15px;
+            backdrop-filter: blur(5px);
+            z-index: 15;
+            transform: translateY(150px);
+            transition: transform 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .obstacle-alert.active {
+            transform: translateY(0);
+        }
+        
+        .alert-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .alert-icon {
+            font-size: 20px;
+        }
+        
+        .alert-message {
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        
+        .alert-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .alert-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .alert-btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .alert-btn-secondary {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+        
+        /* SOS Confirmation Modal */
+        .sos-modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 30;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .sos-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-content {
+            background: #1e1e1e;
+            border-radius: 16px;
+            padding: 25px;
+            width: 85%;
+            max-width: 350px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .modal-icon {
+            font-size: 48px;
+            color: #f44336;
+            margin-bottom: 15px;
+        }
+        
+        .modal-title {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .modal-message {
+            font-size: 16px;
+            color: #ccc;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .modal-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .modal-btn-cancel {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+        
+        .modal-btn-sos {
+            background: #f44336;
+            color: white;
+        }
+        
+        /* Next Turn Indicator */
+        .next-turn {
+            position: absolute;
+            top: 100px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 12px;
+            padding: 12px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.1);
+            z-index: 10;
+        }
+        
+        .next-turn-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(76, 175, 80, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #4CAF50;
+        }
+        
+        .next-turn-distance {
+            font-size: 12px;
+            color: #ccc;
+            margin-top: 5px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Map Container -->
+        <div class="map-container">
+            <div class="map">
+                <div class="route-line"></div>
+                <div class="current-location"></div>
+                <div class="destination-marker"></div>
+            </div>
+            
+            <!-- Cancel Button -->
+            <div class="cancel-button" onclick="cancelNavigation()">
+                <i class="fas fa-times"></i>
+            </div>
+            
+            <!-- Instruction Banner -->
+            <div class="instruction-banner">
+                <div class="instruction-content">
+                    <div class="instruction-icon">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                    <div class="instruction-text">
+                        <div class="instruction-distance">In 30 m</div>
+                        <div class="instruction-action">Turn right</div>
+                        <div class="instruction-street">onto Jalan Sultan Ismail</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Next Turn Indicator -->
+            <div class="next-turn">
+                <div class="next-turn-icon">
+                    <i class="fas fa-arrow-left"></i>
+                </div>
+                <div class="next-turn-distance">120 m</div>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="progress-container">
+                <div class="progress-header">
+                    <div>KLCC Park</div>
+                    <div>65% complete</div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+                <div class="progress-stats">
+                    <div>0.4 km to go</div>
+                    <div>6 min</div>
+                </div>
+            </div>
+            
+            <!-- Voice Controls -->
+            <div class="voice-controls">
+                <div class="voice-button" onclick="toggleVoice()">
+                    <i class="fas fa-volume-up"></i>
+                </div>
+                <div class="voice-button" onclick="repeatInstruction()">
+                    <i class="fas fa-redo"></i>
+                </div>
+            </div>
+            
+            <!-- SOS Button -->
+            <div class="sos-button" onclick="openSOSModal()">
+                SOS
+            </div>
+            
+            <!-- Obstacle Alert -->
+            <div class="obstacle-alert" id="obstacleAlert">
+                <div class="alert-header">
+                    <div class="alert-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div>Route Obstacle Detected</div>
+                </div>
+                <div class="alert-message">
+                    Construction work ahead may limit wheelchair access. Suggest alternate route?
+                </div>
+                <div class="alert-actions">
+                    <button class="alert-btn alert-btn-secondary" onclick="dismissAlert()">
+                        Continue
+                    </button>
+                    <button class="alert-btn alert-btn-primary" onclick="acceptDetour()">
+                        Reroute
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SOS Confirmation Modal -->
+        <div class="sos-modal" id="sosModal">
+            <div class="modal-content">
+                <div class="modal-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="modal-title">Emergency SOS</div>
+                <div class="modal-message">
+                    Your location and emergency details will be sent to your emergency contacts and local authorities.
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-btn modal-btn-cancel" onclick="closeSOSModal()">
+                        Cancel
+                    </button>
+                    <button class="modal-btn modal-btn-sos" onclick="sendSOS()">
+                        Send SOS
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation state
+        let voiceEnabled = true;
+        let navigationActive = true;
+        
+        // Function to cancel navigation
+        function cancelNavigation() {
+            if (confirm('Are you sure you want to cancel navigation?')) {
+                alert('Navigation cancelled');
+                // In a real app: navigate back to previous screen
+            }
+        }
+        
+        // Function to toggle voice guidance
+        function toggleVoice() {
+            voiceEnabled = !voiceEnabled;
+            const voiceButton = document.querySelector('.voice-button:nth-child(1) i');
+            if (voiceEnabled) {
+                voiceButton.className = 'fas fa-volume-up';
+                alert('Voice guidance enabled');
+            } else {
+                voiceButton.className = 'fas fa-volume-mute';
+                alert('Voice guidance disabled');
+            }
+            
+            // Simulate haptic feedback
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+        }
+        
+        // Function to repeat instruction
+        function repeatInstruction() {
+            alert('Repeating instruction: "In 30 meters, turn right onto Jalan Sultan Ismail"');
+            
+            // Simulate haptic feedback
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+        }
+        
+        // Function to open SOS modal
+        function openSOSModal() {
+            document.getElementById('sosModal').classList.add('active');
+            
+            // Simulate haptic feedback (stronger for SOS)
+            if (navigator.vibrate) {
+                navigator.vibrate([100, 50, 100]);
+            }
+        }
+        
+        // Function to close SOS modal
+        function closeSOSModal() {
+            document.getElementById('sosModal').classList.remove('active');
+        }
+        
+        // Function to send SOS
+        function sendSOS() {
+            alert('SOS sent! Your location has been shared with emergency contacts.');
+            document.getElementById('sosModal').classList.remove('active');
+            
+            // In a real app: Send location to emergency services and contacts
+        }
+        
+        // Function to show obstacle alert
+        function showObstacleAlert() {
+            document.getElementById('obstacleAlert').classList.add('active');
+        }
+        
+        // Function to dismiss alert
+        function dismissAlert() {
+            document.getElementById('obstacleAlert').classList.remove('active');
+        }
+        
+        // Function to accept detour
+        function acceptDetour() {
+            alert('Calculating alternate route...');
+            document.getElementById('obstacleAlert').classList.remove('active');
+            
+            // In a real app: Recalculate route and update navigation
+        }
+        
+        // Simulate obstacle detection after 5 seconds
+        setTimeout(showObstacleAlert, 5000);
+        
+        // Update progress bar (simulation)
+        function updateProgress() {
+            const progressFill = document.querySelector('.progress-fill');
+            const progressText = document.querySelector('.progress-header div:last-child');
+            const distanceText = document.querySelector('.progress-stats div:first-child');
+            
+            let progress = 65;
+            let distance = 0.4;
+            
+            // Simulate progress update
+            const interval = setInterval(() => {
+                if (progress < 100) {
+                    progress += 0.1;
+                    distance = Math.max(0, distance - 0.001);
+                    
+                    progressFill.style.width = `${progress}%`;
+                    progressText.textContent = `${Math.round(progress)}% complete`;
+                    distanceText.textContent = `${distance.toFixed(1)} km to go`;
+                } else {
+                    clearInterval(interval);
+                    alert('You have reached your destination!');
+                }
+            }, 1000);
+        }
+        
+        // Start progress simulation
+        updateProgress();
+        
+        // Add keyboard accessibility
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                cancelNavigation();
+            }
+            if (event.key === 's' || event.key === 'S') {
+                openSOSModal();
+            }
+            if (event.key === 'r' || event.key === 'R') {
+                repeatInstruction();
+            }
+        });
+        
+        // Add ARIA attributes for accessibility
+        document.querySelectorAll('.voice-button, .sos-button, .cancel-button').forEach(button => {
+            button.setAttribute('role', 'button');
+            button.setAttribute('tabindex', '0');
+            
+            button.addEventListener('keydown', function(event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    this.click();
+                }
+            });
+        });
+        
+        // Ensure all interactive elements are at least 48px
+        document.querySelectorAll('button, [role="button"]').forEach(element => {
+            const rect = element.getBoundingClientRect();
+            if (rect.width < 48 || rect.height < 48) {
+                console.log('Small touch target detected:', element);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Issue - Accessible Routes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        .app-container {
+            width: 100%;
+            height: 100vh;
+            max-width: 480px;
+            margin: 0 auto;
+            position: relative;
+            background-color: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Header */
+        .header {
+            background: white;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+        
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .back-button {
+            font-size: 20px;
+            color: #666;
+            cursor: pointer;
+        }
+        
+        .header-title {
+            flex: 1;
+        }
+        
+        .title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        /* Form Container */
+        .form-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .instruction-text {
+            background: #f0f7ff;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            line-height: 1.4;
+            color: #333;
+        }
+        
+        .instruction-text i {
+            color: #4285f4;
+            margin-right: 8px;
+        }
+        
+        /* Form Sections */
+        .form-section {
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .required::after {
+            content: " *";
+            color: #F44336;
+        }
+        
+        /* Location Field */
+        .location-field {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        
+        .location-icon {
+            color: #4285f4;
+            font-size: 18px;
+            margin-top: 2px;
+        }
+        
+        .location-text {
+            flex: 1;
+        }
+        
+        .location-title {
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        
+        .location-address {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.3;
+        }
+        
+        .edit-button {
+            color: #4285f4;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        
+        /* Issue Type Selector */
+        .issue-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        
+        .issue-option {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            text-align: center;
+        }
+        
+        .issue-option:hover {
+            border-color: #c0c0c0;
+        }
+        
+        .issue-option.selected {
+            border-color: #4CAF50;
+            background: #f0f9f0;
+        }
+        
+        .issue-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+        }
+        
+        .icon-obstacle {
+            background: #FF9800;
+        }
+        
+        .icon-slope {
+            background: #F44336;
+        }
+        
+        .icon-ramp {
+            background: #2196F3;
+        }
+        
+        .icon-toilet {
+            background: #4CAF50;
+        }
+        
+        .issue-label {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        /* Photo Upload */
+        .photo-section {
+            margin-bottom: 25px;
+        }
+        
+        .photo-upload-area {
+            border: 2px dashed #e0e0e0;
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .photo-upload-area:hover {
+            border-color: #c0c0c0;
+            background: #f9f9f9;
+        }
+        
+        .upload-icon {
+            font-size: 40px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .upload-text {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        .upload-subtext {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .photo-preview {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            overflow-x: auto;
+            padding: 5px 0;
+        }
+        
+        .preview-item {
+            position: relative;
+            min-width: 100px;
+            height: 100px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #f0f0f0;
+        }
+        
+        .preview-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .remove-photo {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 24px;
+            height: 24px;
+            background: rgba(0,0,0,0.7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        /* Comment Field */
+        .comment-field {
+            margin-bottom: 25px;
+        }
+        
+        .comment-textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        
+        .comment-textarea:focus {
+            border-color: #4CAF50;
+        }
+        
+        .char-count {
+            text-align: right;
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        /* Urgent Toggle */
+        .urgent-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+        
+        .urgent-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+        
+        .urgent-icon {
+            color: #F44336;
+            font-size: 18px;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: #F44336;
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+        
+        /* Submit Button */
+        .submit-section {
+            padding: 15px 0 30px;
+        }
+        
+        .submit-button {
+            width: 100%;
+            padding: 18px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: background 0.2s;
+        }
+        
+        .submit-button:hover {
+            background: #45a049;
+        }
+        
+        .submit-button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        /* Success Modal */
+        .success-modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            z-index: 20;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .success-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: #4CAF50;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: white;
+            margin-bottom: 20px;
+        }
+        
+        .success-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .success-message {
+            font-size: 16px;
+            color: #666;
+            text-align: center;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+        
+        .report-id {
+            background: #f0f7ff;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-family: monospace;
+            font-size: 18px;
+            font-weight: 600;
+            color: #4285f4;
+            margin-bottom: 25px;
+        }
+        
+        .notification-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 300px;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            max-width: 300px;
+        }
+        
+        .modal-button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .modal-button-primary {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .modal-button-secondary {
+            background: #f8f9fa;
+            color: #333;
+            border: 1px solid #e0e0e0;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <div class="back-button" onclick="goBack()">
+                    <i class="fas fa-arrow-left"></i>
+                </div>
+                <div class="header-title">
+                    <div class="title">Report Issue</div>
+                    <div class="subtitle">Help improve accessibility for everyone</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Form Container -->
+        <div class="form-container">
+            <div class="instruction-text">
+                <i class="fas fa-info-circle"></i>
+                Report obstacles or incorrect accessibility information. Your report will help other wheelchair users.
+            </div>
+            
+            <!-- Location Section -->
+            <div class="form-section">
+                <div class="section-title required">Location</div>
+                <div class="location-field">
+                    <div class="location-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="location-text">
+                        <div class="location-title">KLCC Park Restroom</div>
+                        <div class="location-address">Kuala Lumpur City Centre, 50088 Kuala Lumpur, Malaysia</div>
+                    </div>
+                    <div class="edit-button" onclick="editLocation()">Edit</div>
+                </div>
+            </div>
+            
+            <!-- Issue Type Section -->
+            <div class="form-section">
+                <div class="section-title required">Issue Type</div>
+                <div class="issue-grid">
+                    <div class="issue-option" onclick="selectIssueType(this, 'obstacle')">
+                        <div class="issue-icon icon-obstacle">
+                            <i class="fas fa-road-barrier"></i>
+                        </div>
+                        <div class="issue-label">Obstacle</div>
+                    </div>
+                    <div class="issue-option" onclick="selectIssueType(this, 'slope')">
+                        <div class="issue-icon icon-slope">
+                            <i class="fas fa-mountain"></i>
+                        </div>
+                        <div class="issue-label">Wrong Slope Info</div>
+                    </div>
+                    <div class="issue-option" onclick="selectIssueType(this, 'ramp')">
+                        <div class="issue-icon icon-ramp">
+                            <i class="fas fa-ramp-loading"></i>
+                        </div>
+                        <div class="issue-label">Missing Ramp</div>
+                    </div>
+                    <div class="issue-option" onclick="selectIssueType(this, 'toilet')">
+                        <div class="issue-icon icon-toilet">
+                            <i class="fas fa-restroom"></i>
+                        </div>
+                        <div class="issue-label">Inaccessible Toilet</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Photo Section -->
+            <div class="form-section photo-section">
+                <div class="section-title">Add Photos</div>
+                <div class="photo-upload-area" onclick="openPhotoOptions()">
+                    <div class="upload-icon">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                    <div class="upload-text">Add Photo Evidence</div>
+                    <div class="upload-subtext">Tap to take a photo or choose from gallery</div>
+                </div>
+                
+                <div class="photo-preview" id="photoPreview">
+                    <!-- Photo previews will be added here -->
+                </div>
+            </div>
+            
+            <!-- Comment Section -->
+            <div class="form-section comment-field">
+                <div class="section-title">Additional Details</div>
+                <textarea class="comment-textarea" placeholder="Describe the issue in detail..." maxlength="500" oninput="updateCharCount(this)"></textarea>
+                <div class="char-count"><span id="charCount">0</span>/500 characters</div>
+            </div>
+            
+            <!-- Urgent Toggle -->
+            <div class="urgent-toggle">
+                <div class="urgent-label">
+                    <i class="fas fa-exclamation-triangle urgent-icon"></i>
+                    Mark as Urgent
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="urgentToggle">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            
+            <!-- Submit Button -->
+            <div class="submit-section">
+                <button class="submit-button" id="submitButton" onclick="submitReport()" disabled>
+                    <i class="fas fa-paper-plane"></i>
+                    Submit Report
+                </button>
+            </div>
+        </div>
+        
+        <!-- Success Modal -->
+        <div class="success-modal" id="successModal">
+            <div class="success-icon">
+                <i class="fas fa-check"></i>
+            </div>
+            <div class="success-title">Report Submitted!</div>
+            <div class="success-message">
+                Thank you for helping improve accessibility. Your report has been received and will be reviewed.
+            </div>
+            <div class="report-id">ID: ACC-2023-7842</div>
+            
+            <div class="notification-option">
+                <input type="checkbox" id="notifyCheckbox" checked>
+                <label for="notifyCheckbox">Notify me when this issue is resolved</label>
+            </div>
+            
+            <div class="modal-buttons">
+                <button class="modal-button modal-button-secondary" onclick="closeModal()">
+                    Done
+                </button>
+                <button class="modal-button modal-button-primary" onclick="reportAnother()">
+                    Report Another
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Form state
+        let selectedIssueType = null;
+        let uploadedPhotos = [];
+        
+        // Function to go back
+        function goBack() {
+            if (confirm('Are you sure? Your report will not be saved.')) {
+                alert('Navigating back');
+                // In a real app: navigate back
+            }
+        }
+        
+        // Function to edit location
+        function editLocation() {
+            alert('Opening location editor');
+            // In a real app: open location picker
+        }
+        
+        // Function to select issue type
+        function selectIssueType(element, type) {
+            // Remove selected class from all options
+            document.querySelectorAll('.issue-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // Add selected class to clicked option
+            element.classList.add('selected');
+            selectedIssueType = type;
+            
+            // Enable submit button if all required fields are filled
+            validateForm();
+        }
+        
+        // Function to open photo options
+        function openPhotoOptions() {
+            alert('Opening camera and gallery options');
+            // In a real app: show action sheet with camera/gallery options
+            
+            // Simulate adding a photo
+            setTimeout(() => {
+                addPhotoPreview();
+            }, 500);
+        }
+        
+        // Function to add photo preview
+        function addPhotoPreview() {
+            const photoPreview = document.getElementById('photoPreview');
+            
+            // Create preview item
+            const previewItem = document.createElement('div');
+            previewItem.className = 'preview-item';
+            
+            // Create placeholder image (in real app, this would be the actual image)
+            const placeholder = document.createElement('div');
+            placeholder.style.width = '100%';
+            placeholder.style.height = '100%';
+            placeholder.style.background = 'linear-gradient(135deg, #a8d1ff 0%, #c2e9fb 100%)';
+            placeholder.style.display = 'flex';
+            placeholder.style.alignItems = 'center';
+            placeholder.style.justifyContent = 'center';
+            placeholder.style.color = '#666';
+            placeholder.style.fontSize = '12px';
+            placeholder.innerHTML = '<i class="fas fa-image" style="font-size: 24px; margin-bottom: 5px;"></i><div>Photo</div>';
+            
+            // Create remove button
+            const removeButton = document.createElement('div');
+            removeButton.className = 'remove-photo';
+            removeButton.innerHTML = '<i class="fas fa-times"></i>';
+            removeButton.onclick = function() {
+                photoPreview.removeChild(previewItem);
+                uploadedPhotos.pop(); // Remove from array
+            };
+            
+            previewItem.appendChild(placeholder);
+            previewItem.appendChild(removeButton);
+            photoPreview.appendChild(previewItem);
+            
+            // Add to uploaded photos array
+            uploadedPhotos.push('photo_' + Date.now());
+        }
+        
+        // Function to update character count
+        function updateCharCount(textarea) {
+            const charCount = document.getElementById('charCount');
+            charCount.textContent = textarea.value.length;
+            
+            // Enable submit button if all required fields are filled
+            validateForm();
+        }
+        
+        // Function to validate form
+        function validateForm() {
+            const submitButton = document.getElementById('submitButton');
+            const comment = document.querySelector('.comment-textarea').value;
+            
+            // Enable if issue type is selected
+            if (selectedIssueType && comment.trim().length > 0) {
+                submitButton.disabled = false;
+            } else {
+                submitButton.disabled = true;
+            }
+        }
+        
+        // Function to submit report
+        function submitReport() {
+            const urgent = document.getElementById('urgentToggle').checked;
+            const comment = document.querySelector('.comment-textarea').value;
+            
+            // Show loading state
+            const submitButton = document.getElementById('submitButton');
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+            submitButton.disabled = true;
+            
+            // Simulate API call
+            setTimeout(() => {
+                // Show success modal
+                document.getElementById('successModal').classList.add('active');
+            }, 1500);
+        }
+        
+        // Function to close modal
+        function closeModal() {
+            document.getElementById('successModal').classList.remove('active');
+            alert('Returning to map screen');
+            // In a real app: navigate back to map
+        }
+        
+        // Function to report another issue
+        function reportAnother() {
+            document.getElementById('successModal').classList.remove('active');
+            
+            // Reset form
+            document.querySelectorAll('.issue-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            document.querySelector('.comment-textarea').value = '';
+            document.getElementById('charCount').textContent = '0';
+            document.getElementById('urgentToggle').checked = false;
+            document.getElementById('photoPreview').innerHTML = '';
+            selectedIssueType = null;
+            uploadedPhotos = [];
+            
+            // Reset submit button
+            const submitButton = document.getElementById('submitButton');
+            submitButton.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Report';
+            submitButton.disabled = true;
+            
+            // Scroll to top
+            document.querySelector('.form-container').scrollTop = 0;
+        }
+        
+        // Add keyboard accessibility
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                goBack();
+            }
+        });
+        
+        // Add ARIA attributes for accessibility
+        document.querySelectorAll('.issue-option, .photo-upload-area, .edit-button').forEach(element => {
+            element.setAttribute('role', 'button');
+            element.setAttribute('tabindex', '0');
+            
+            element.addEventListener('keydown', function(event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    this.click();
+                }
+            });
+        });
+        
+        // Initialize character count
+        document.getElementById('charCount').textContent = '0';
+    </script>
+</body>
+</html>
